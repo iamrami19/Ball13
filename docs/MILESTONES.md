@@ -31,4 +31,4 @@ Building while the owner is playing is forbidden. Do not clone/install/delete/bu
 - [x] Confirm account and visibility; licenses and README 'bring your own copy'.
 - [x] Audit history and files: never ISO/XEX/PK4, assets or generated code; source-only releases.
 - [x] Publish: public repository `iamrami19/Ball13`, commit `555255d`, 25 files synchronized.
-- [ ] Source-only releases.
+- [x] Source-only release `v0.1.0` (prerelease): tag `v0.1.0`, no binary assets, source archive 48 KB / 25 files audited.

@@ -193,3 +193,5 @@ points at the EDRAM resolve to the front buffer. Instrument the resolve in
 - Source audit `scripts/verify-source-only.ps1`: no forbidden paths, largest file 24 KB.
 - Description and topics configured; issues enabled, wiki disabled.
 - Repository content translated to English (commit `18d9540`).
+- Source-only release `v0.1.0` published as a prerelease: tag `v0.1.0` on `b01f78d`, no binary
+  assets, source archive 48 KB / 25 files audited with zero forbidden paths.

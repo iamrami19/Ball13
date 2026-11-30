@@ -11,7 +11,7 @@ Last updated: 2026-11-30.
 | 3 | Input record and replay | Not started | — |
 | 4 | Stable 60 fps without hitches | Not started | Depends on milestone 1 |
 | 5 | Quality of life | Not started | Depends on milestone 1 |
-| 6 | Publication | **Partial** | Repository created; source releases pending |
+| 6 | Publication | **Done** | Repository public; source-only release `v0.1.0` published |
 
 ## Milestone 1 in detail
 
