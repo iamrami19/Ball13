@@ -67,3 +67,34 @@ Pending consolidation into `patches/rexglue-v0.10.0.patch`:
   `git -C thirdparty/simde diff`.
 - `xboxkrnl_memory.cpp`: write-combined bits imply READWRITE and `min_addr_range == 0xFFFFFFFF`
   has no lower bound. Reverted: no measurable improvement.
+
+## elripalda/mlb2k7-recomp — same engine family, working port (2026-11-30)
+
+Reference: https://github.com/elripalda/mlb2k7-recomp — MLB 2K7 (Xbox 360) recompiled with
+ReXGlue, GPL-3.0, reported 1440p at a locked 60 FPS. Same engine lineage as 2K13, so its
+workarounds were tested here one variable at a time.
+
+What it contains:
+
+- `project/src/gpu_fix.cpp`: rewrites `k_8_8_8_8_GAMMA` colour targets to `k_8_8_8_8` by hooking
+  `CommandProcessor::WriteRegister` / `WriteRegistersFromMem` through vtable slots. Fixes
+  washed-out colours and faded jersey numbers, not a black screen.
+- `project/src/mlb_app.cpp`: sets `direct_host_resolve=false` ("the direct path hangs at the
+  first loading screen"), `occlusion_query_enable=false`, `use_fuzzy_alpha_epsilon=true`.
+- `sdk/rexglue-sdk-0.10.1.patch`: only a once-per-frame log guard in
+  `src/graphics/util/draw.cpp`, version overrides and FidelityFX defines. Nothing about resolve
+  or colour output.
+- Built against SDK **0.10.1**; this port is pinned to 0.10.0.
+
+Experiments run on 2K13 (one variable each, capture at 22/45/85 s):
+
+| Flag | Result | Verdict |
+|---|---|---|
+| `--direct_host_resolve=false` | Black at 85 s, identical to baseline (`dhr-85s.png`, 10143 bytes) | Discarded |
+| `--use_fuzzy_alpha_epsilon=true` | Process died at ~53 s: `Unhandled guest access violation: read of guest 0x1F8C8078` | Discarded |
+
+Not tested: the gamma render target rewrite. It targets colour accuracy, and the ColorProbe
+already showed a stable gamma ramp, so it does not explain a fully black frame.
+
+Open lead: the 2K7 port builds against SDK 0.10.1 while this port is pinned to 0.10.0. Whether
+0.10.1 changes resolve or presentation behaviour is unverified and would require re-pinning.

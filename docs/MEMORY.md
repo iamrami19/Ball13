@@ -195,3 +195,18 @@ points at the EDRAM resolve to the front buffer. Instrument the resolve in
 - Repository content translated to English (commit `18d9540`).
 - Source-only release `v0.1.0` published as a prerelease: tag `v0.1.0` on `b01f78d`, no binary
   assets, source archive 48 KB / 25 files audited with zero forbidden paths.
+
+## 2026-11-30 — Cross-check against elripalda/mlb2k7-recomp
+
+- Reference port of MLB 2K7 on ReXGlue, reported working at 60 FPS. Same engine family.
+- `--direct_host_resolve=false` (their workaround for a hang at the first loading screen):
+  tested on 2K13, still black at 85 s, capture identical in size to the baseline. Discarded.
+- `--use_fuzzy_alpha_epsilon=true`: tested, process died at ~53 s with
+  `Unhandled guest access violation: read of guest 0x1F8C8078`. Discarded.
+- Their `gpu_fix.cpp` rewrites `8_8_8_8_GAMMA` colour targets to `8_8_8_8`; it targets
+  washed-out colours, not a black frame. Not applied.
+- Their SDK patch is a once-per-frame log guard plus version and FidelityFX defines. Nothing
+  about resolve or colour output.
+- They build against SDK 0.10.1; this port is pinned to 0.10.0. Unverified lead, would require
+  re-pinning the SDK.
+- No source change kept. Captures: `out/window-capture/dhr-*.png`, `fuzzy-*.png`.
