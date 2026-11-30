@@ -30,4 +30,5 @@ Prohibido compilar cuando el dueño esté jugando. No clonar/instalar/borrar/com
 ## 6. GitHub
 - [x] Confirmar cuenta y visibilidad; licencias y README 'trae tu propia copia'.
 - [x] Auditar historial y archivos: nunca ISO/XEX/PK4, activos ni código generado; releases con **fuente solamente**.
-- [ ] Pedir permiso antes de publicar, enviar cambios o crear releases. Repositorio `iamrami19/Ball13` preparado; falta crearlo en GitHub y subir.
+- [x] Publicar: repositorio público `iamrami19/Ball13`, commit `555255d`, 25 archivos sincronizados.
+- [ ] Releases de fuente solamente.
