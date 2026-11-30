@@ -192,4 +192,4 @@ points at the EDRAM resolve to the front buffer. Instrument the resolve in
   for the milestone update. Local and `origin/main` identical.
 - Source audit `scripts/verify-source-only.ps1`: no forbidden paths, largest file 24 KB.
 - Description and topics configured; issues enabled, wiki disabled.
-- Repository content translated to English.
+- Repository content translated to English (commit `18d9540`).
