@@ -1,11 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Estado del proyecto
+  - name: Project status
     url: https://github.com/iamrami19/Ball13/blob/main/docs/STATUS.md
-    about: Hitos, qué está verificado y qué falta.
-  - name: Fallos conocidos
+    about: Milestones, what is verified and what is missing.
+  - name: Known issues
     url: https://github.com/iamrami19/Ball13/blob/main/docs/BUGS.md
-    about: Revisa aquí antes de abrir un reporte.
-  - name: Cómo colaborar
+    about: Check here before opening a report.
+  - name: How to contribute
     url: https://github.com/iamrami19/Ball13/blob/main/CONTRIBUTING.md
-    about: Reglas de trabajo, entorno y flujo de pull requests.
+    about: Working rules, environment and pull request flow.

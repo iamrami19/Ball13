@@ -1,70 +1,70 @@
-name: Reporte de fallo
-description: Un fallo reproducible del port Ball13
-title: "[Fallo] "
+name: Bug report
+description: A reproducible Ball13 port failure
+title: "[Bug] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Gracias por reportar. Sin evidencia el fallo queda como «no confirmado».
+        Thanks for reporting. Without evidence the issue stays as "unconfirmed".
 
-        **No adjuntes archivos del juego** (ISO, XEX, PK4, recursos extraídos) ni código
-        generado. Los reportes que los incluyan se cierran.
+        **Do not attach game files** (ISO, XEX, PK4, extracted assets) or generated code.
+        Reports that include them are closed.
   - type: checkboxes
-    id: confirmaciones
+    id: confirmations
     attributes:
-      label: Confirmaciones
+      label: Confirmations
       options:
-        - label: Tengo una copia legítima del juego y no voy a adjuntarla.
+        - label: I own a legitimate copy of the game and will not attach it.
           required: true
-        - label: He leído docs/BUGS.md y este fallo no está ya descrito.
+        - label: I have read docs/BUGS.md and this failure is not already described.
           required: true
   - type: textarea
-    id: descripcion
+    id: description
     attributes:
-      label: Qué ocurre
-      description: Describe el comportamiento observado, no el esperado.
+      label: What happens
+      description: Describe the observed behavior, not the expected one.
     validations:
       required: true
   - type: textarea
-    id: pasos
+    id: steps
     attributes:
-      label: Cómo reproducirlo
+      label: How to reproduce it
       placeholder: |
-        1. Compilar con ...
-        2. Ejecutar con --gpu_plugin xenos ...
-        3. A los N segundos ...
+        1. Build with ...
+        2. Run with --gpu_plugin xenos ...
+        3. After N seconds ...
     validations:
       required: true
   - type: input
     id: sdk
     attributes:
-      label: Versión del SDK
+      label: SDK version
       placeholder: v0.10.0 (f5337cd)
     validations:
       required: true
   - type: input
     id: gpu
     attributes:
-      label: GPU y controlador
+      label: GPU and driver
       placeholder: AMD RX 6600, Adrenalin 25.x
     validations:
       required: true
   - type: textarea
-    id: evidencia
+    id: evidence
     attributes:
-      label: Evidencia
+      label: Evidence
       description: |
-        Pega el fragmento relevante del registro de out/, la pila de llamada o la captura.
-        Si es una captura, descríbela; no subas imágenes con activos del juego.
+        Paste the relevant fragment of the log from out/, the call stack or the capture.
+        If it is a capture, describe it; do not upload images showing game assets.
       render: text
     validations:
       required: true
   - type: textarea
-    id: medicion
+    id: measurement
     attributes:
-      label: Medición antes y después
-      description: Si propones una corrección, incluye el número antes y el número después.
+      label: Before and after measurement
+      description: If you propose a fix, include the number before and the number after.
       render: text
     validations:
       required: false

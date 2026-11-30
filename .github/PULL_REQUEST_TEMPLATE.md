@@ -1,29 +1,29 @@
-## Qué cambia
+## What changes
 
-<!-- Una frase. Si toca varios fallos, sepáralos en varios PR. -->
+<!-- One sentence. If it touches several issues, split it into several PRs. -->
 
-## Fallo que corrige
+## Issue it fixes
 
-<!-- Enlace al issue o a la entrada de docs/BUGS.md. -->
+<!-- Link to the issue or to the entry in docs/BUGS.md. -->
 
-## Medición
+## Measurement
 
-| | Antes | Después |
+| | Before | After |
 |---|---|---|
-| Métrica | | |
-| Cómo se midió | | |
+| Metric | | |
+| How it was measured | | |
 
-<!-- Sin número antes/después el PR queda como no verificado. -->
+<!-- Without a before/after number the PR stays as unverified. -->
 
-## Comprobaciones
+## Checks
 
-- [ ] Una sola variable modificada.
-- [ ] Instrumentación temporal revertida (grep sin coincidencias).
-- [ ] Sin archivos del juego ni código generado en el diff.
-- [ ] `docs/BUGS.md` o `docs/RESEARCH.md` actualizados si cambia lo que afirman.
-- [ ] Compila con `cmake --build out\build\win-amd64-release --target mlb2k13`.
-- [ ] Si toca el SDK, el cambio está en `patches/rexglue-v0.10.0.patch` y el SDK se reinstaló.
+- [ ] A single variable changed.
+- [ ] Temporary instrumentation reverted (grep returns no matches).
+- [ ] No game files or generated code in the diff.
+- [ ] `docs/BUGS.md` or `docs/RESEARCH.md` updated if what they state changes.
+- [ ] Builds with `cmake --build out\build\win-amd64-release --target mlb2k13`.
+- [ ] If it touches the SDK, the change is in `patches/rexglue-v0.10.0.patch` and the SDK was reinstalled.
 
-## Verificado / no verificado
+## Verified / not verified
 
-<!-- Di qué comprobaste con una captura o un registro y qué sólo supusiste. -->
+<!-- Say what you checked with a capture or a log and what you only assumed. -->

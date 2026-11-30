@@ -1,135 +1,135 @@
-# Fallos conocidos
+# Known issues
 
-Cada entrada separa **verificado** (medido con registro, captura o pila) de **hipótesis**
-(pendiente de comprobar). Las direcciones de invitado son estables; las nativas cambian en cada
-recompilación, así que se citan por nombre de función generada.
+Each entry separates **verified** (measured with a log, capture or stack) from **hypothesis**
+(still to be confirmed). Guest addresses are stable; native addresses change on every
+recompilation, so they are cited by generated function name.
 
 ---
 
-## 1. Pantalla negra tras las cargas — BLOQUEANTE
+## 1. Black screen after loading — BLOCKING
 
-**Verificado.**
+**Verified.**
 
-| Tiempo | Ventana |
+| Time | Window |
 |---|---|
-| 22 s | Título, «Press START to continue», «Loading Settings from Dummy HDD» |
-| 42–65 s | «Loading Player Progression», «Loading User Profile» |
-| 85 s | Negro uniforme, proceso vivo |
-| 150 s | Negro uniforme, proceso vivo |
+| 22 s | Title, "Press START to continue", "Loading Settings from Dummy HDD" |
+| 42–65 s | "Loading Player Progression", "Loading User Profile" |
+| 85 s | Uniform black, process alive |
+| 150 s | Uniform black, process alive |
 
-Comprobado además:
+Also checked:
 
-- **No es una transición larga.** A los 150 s sigue negro.
-- **Los swaps continúan.** Sonda de `IssueSwap`: el búfer frontal se mantiene en
-  `0x0282A000`, 1280×720, durante 2641 swaps. No hay cambio de superficie.
-- **Los draws continúan.** Sonda de `IssueDraw`: el estado antes y después del negro es
-  idéntico (`edram=4`, `pitch=1280`, `z_en=1`, `z_func=3`, `z_write=0`, `zb=0x2D0`, `zfmt=0`,
-  `cb=0`, `cfmt=0`). Los draws tardíos son tiras de triángulos pequeñas (índices 4, 9, 15, 82),
-  compatibles con quads de interfaz.
-- **No depende de los fallos 2, 3 y 4.** Una ejecución de 150 s terminó con cero
-  «Unhandled guest access violation».
+- **It is not a long transition.** At 150 s it is still black.
+- **Swaps continue.** `IssueSwap` probe: the front buffer stays at `0x0282A000`, 1280×720, for
+  2641 swaps. No surface change.
+- **Draws continue.** `IssueDraw` probe: state before and after the black screen is identical
+  (`edram=4`, `pitch=1280`, `z_en=1`, `z_func=3`, `z_write=0`, `zb=0x2D0`, `zfmt=0`, `cb=0`,
+  `cfmt=0`). Late draws are small triangle strips (indices 4, 9, 15, 82), consistent with UI
+  quads.
+- **It does not depend on issues 2, 3 and 4.** A 150 s run finished with zero
+  "Unhandled guest access violation".
 
-**Hipótesis principal:** el resolve de EDRAM hacia el búfer frontal deja de escribir, o escribe
-en una superficie que ya no se presenta. Los quads de interfaz llegarían con vértices fuera de
-pantalla o muestreando una textura negra; ambas posibilidades están sin distinguir.
+**Main hypothesis:** the EDRAM resolve to the front buffer stops writing, or writes to a surface
+that is no longer presented. The UI quads would arrive with off-screen vertices or sampling a
+black texture; the two possibilities are not yet distinguished.
 
-**Siguiente experimento:** instrumentar el resolve en
-`src/graphics/d3d12/command_processor.cpp` y contar resolves antes y después del negro.
-
----
-
-## 2. Escritura en dirección inválida `0x078B3702`
-
-**Verificado en una ejecución instrumentada.**
-
-- Función: `sub_822E8970` (`generated/default/mlb2k13_recomp.132.cpp`, alrededor de la línea 6546).
-- Instrucción: `stw r10,124(r11)`.
-- La ruta que llega ahí es la que asigna el recurso alternativo en el campo `+116` del objeto.
-
-**Hipótesis:** `r11` procede de un objeto cuyo campo `+116` nunca se inicializó porque la
-asignación previa devolvió 0. No confirmado.
+**Next experiment:** instrument the resolve in `src/graphics/d3d12/command_processor.cpp` and
+count resolves before and after the black screen.
 
 ---
 
-## 3. Lectura de puntero corrupto en `sub_8258DD60`
+## 2. Write to invalid address `0x078B3702`
 
-**Verificado en una ejecución instrumentada.**
+**Verified in an instrumented run.**
 
-- `sub_8258EC58` pasa `r4 = r31+80` y `r3 = *(r31)`.
-- `sub_8258DD60` comprueba `r4 == *(r3+1716)+80` y después lee `*(r4+20)` y `*(r4+24)`.
-- Traza: `r4=0xBB1CE220`, `+20=0x65F99DAF`, `+24=0x01DE0999` → violación en la primera llamada.
-- El objeto `0xBB1CE1D0` tiene basura en `+100` y `+104`.
+- Function: `sub_822E8970` (`generated/default/mlb2k13_recomp.132.cpp`, around line 6546).
+- Instruction: `stw r10,124(r11)`.
+- The path reaching it is the one that assigns the alternate resource to object field `+116`.
 
-**Hipótesis:** el mismo origen que el fallo 2 — campos de objeto sin inicializar por una
-asignación fallida. La estructura se inicializa en `sub_8258D860`
-(`mlb2k13_recomp.14.cpp`, líneas 17720–18355), que escribe `+100`/`+104` desde la pila.
+**Hypothesis:** `r11` comes from an object whose `+116` field was never initialized because the
+previous allocation returned 0. Not confirmed.
 
 ---
 
-## 4. `MmAllocatePhysicalMemoryEx` devuelve 0 para 4 MB write-combined
+## 3. Corrupt pointer read in `sub_8258DD60`
 
-**Verificado, y descartado como causa del negro.**
+**Verified in an instrumented run.**
 
-Petición real del título, capturada con sonda temporal:
+- `sub_8258EC58` passes `r4 = r31+80` and `r3 = *(r31)`.
+- `sub_8258DD60` checks `r4 == *(r3+1716)+80` and then reads `*(r4+20)` and `*(r4+24)`.
+- Trace: `r4=0xBB1CE220`, `+20=0x65F99DAF`, `+24=0x01DE0999` → violation on the first call.
+- Object `0xBB1CE1D0` has garbage at `+100` and `+104`.
+
+**Hypothesis:** same origin as issue 2 — object fields left uninitialized by a failed
+allocation. The structure is initialized in `sub_8258D860` (`mlb2k13_recomp.14.cpp`, lines
+17720–18355), which writes `+100`/`+104` from the stack.
+
+---
+
+## 4. `MmAllocatePhysicalMemoryEx` returns 0 for 4 MB write-combined
+
+**Verified, and ruled out as the cause of the black screen.**
+
+Actual request from the title, captured with a temporary probe:
 
 ```
 size=0x400000  protect=0x20000400  min=0xFFFFFFFF  max=0x04000000  align=0x4000000
 ```
 
-`0x20000000` = `X_MEM_LARGE_PAGES`, `0x400` = `X_PAGE_WRITECOMBINE`. No incluye
-`X_PAGE_READWRITE`, por eso el SDK registraba `bad protection bits` y devolvía 0. Llamadores:
-`sub_8287A278` (`mlb2k13_recomp.103.cpp:29161`), en `lr=8287A2E8` y `lr=8287A314`.
+`0x20000000` = `X_MEM_LARGE_PAGES`, `0x400` = `X_PAGE_WRITECOMBINE`. It does not include
+`X_PAGE_READWRITE`, which is why the SDK logged `bad protection bits` and returned 0. Callers:
+`sub_8287A278` (`mlb2k13_recomp.103.cpp:29161`), at `lr=8287A2E8` and `lr=8287A314`.
 
-Secuencia real del heap `0xa0000000`, tamaño `0x20000000`, página `0x10000`:
+Real sequence for heap `0xa0000000`, size `0x20000000`, page `0x10000`:
 
-| Paso | Medida |
+| Step | Measurement |
 |---|---|
 | alloc 1 `0x1eb80000` | `parent_address=0x1120000`, `free_after=295` |
-| Release heap padre | `base_page=4384 pages=125824 free_after=126119` |
+| Release parent heap | `base_page=4384 pages=125824 free_after=126119` |
 | Release heap `0xa0000000` | `base_page=274 pages=7864 free_after=8140` |
 | alloc 2 `0x1da80000` | `parent_address=0x2220000`, `free_after=4647` |
-| alloc 4 MB alineada 64 MB | falla: sólo quedan 4647 páginas (~18 MB) |
+| 4 MB alloc aligned to 64 MB | fails: only 4647 pages (~18 MB) remain |
 
-El título **sí libera** el bloque de 492 MB antes de pedir el de 474 MB. No hay solapamiento ni
-defecto del asignador. En hardware real ocurre lo mismo: 474 MB más el resto no dejan hueco para
-4 MB alineados a 64 MB. Devolver 0 es el comportamiento esperado y el título lo maneja.
+The title **does free** the 492 MB block before requesting the 474 MB one. There is no overlap
+and no allocator defect. Real hardware behaves the same way: 474 MB plus the rest leaves no gap
+for 4 MB aligned to 64 MB. Returning 0 is the expected behavior and the title handles it.
 
-Xenia aplica el mismo rechazo (`xboxkrnl_memory.cc`), y el issue
-[rexglue#97](https://github.com/rexglue/rexglue-sdk/issues/97) muestra el mismo par de líneas en
-ChromeHounds, cerrado como comportamiento específico del título.
+Xenia applies the same rejection (`xboxkrnl_memory.cc`), and issue
+[rexglue#97](https://github.com/rexglue/rexglue-sdk/issues/97) shows the same pair of lines in
+ChromeHounds, closed as title-specific behavior.
 
-**Conclusión:** no perseguir esta vía. Los cambios de `protect_bits` y de `min_addr_range` que
-se probaron se revirtieron por no aportar mejora medible.
+**Conclusion:** do not pursue this path. The `protect_bits` and `min_addr_range` changes that
+were tried were reverted for producing no measurable improvement.
 
 ---
 
-## 5. Dispositivo `UPDATE:\` inexistente
+## 5. Missing `UPDATE:\` device
 
-**Verificado.**
+**Verified.**
 
 ```
 [warning] [fs] VFS: 'UPDATE:\' -> [no device]
 [error]   [fs] ResolvePath(UPDATE:\) failed - device not found
 ```
 
-El título sondea una unidad de actualización que no existe en el port. No se ha comprobado si
-el título omite inicialización dependiente tras ese «no».
+The title probes an update drive that does not exist in the port. Whether the title skips
+dependent initialization after that "no" has not been checked.
 
 ---
 
-## 6. Exports del kernel en stub
+## 6. Kernel exports left as stubs
 
-**Verificado en el registro de arranque.**
+**Verified in the boot log.**
 
 - `XFileFsDeviceInformation` — stub.
-- `IoDismountVolumeByFileHandle(0xf800004c)` — stub, dos veces.
+- `IoDismountVolumeByFileHandle(0xf800004c)` — stub, twice.
 
-Son consultas de arranque; no se ha medido su impacto en el fallo 1.
+These are boot-time queries; their impact on issue 1 has not been measured.
 
 ---
 
-## Cómo añadir un fallo
+## How to add an issue
 
-Abre un issue con la plantilla de fallo e incluye: versión del SDK, GPU, ruta de
-`--game_data_root` (sin adjuntar archivos), registro de `out/`, captura si aplica y la pila de
-llamada. Sin evidencia el fallo queda como «no confirmado».
+Open an issue with the bug template and include: SDK version, GPU, `--game_data_root` path
+(without attaching files), log from `out/`, capture if applicable, and the call stack. Without
+evidence the issue stays as "unconfirmed".

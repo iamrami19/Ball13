@@ -1,6 +1,6 @@
 # Project memory — MLB 2K13 native Windows port
 
-Updated 2026-11-15. Maintain this file after every milestone and significant experiment. **Never log game contents, private paths beyond what is necessary, keys, or copyrighted assets.**
+Updated 2026-11-30. Maintain this file after every milestone and significant experiment. **Never log game contents, private paths beyond what is necessary, keys, or copyrighted assets.**
 
 ## Decisions fixed by owner
 
@@ -31,12 +31,12 @@ Updated 2026-11-15. Maintain this file after every milestone and significant exp
 
 | Milestone | Status | Evidence | Next gate |
 |---|---|---|---|
-| 1 SDK + title screen | NOT STARTED | Official source/docs only; no Windows build | Confirm exact game XEX/path, hardware, approval and not playing |
-| 2 Crash fixes | BLOCKED | none | Successful title-screen boot |
+| 1 SDK + title screen | PARTIAL | Title capture at 22 s; loading dialogs at 42–65 s; black at 85 s | Usable main menu |
+| 2 Crash fixes | IN PROGRESS | Allocation path measured and ruled out | Black screen, invalid writes, stubs |
 | 3 Input record/replay | BLOCKED | none | Crash baseline |
 | 4 60fps frame pacing | BLOCKED | none | Replay baseline |
 | 5 QoL | BLOCKED | none | Stable framerate |
-| 6 Publish | BLOCKED | none | Owner approval, account and visibility |
+| 6 Publish | PARTIAL | `iamrami19/Ball13` public, commit `555255d` | Source-only releases |
 
 ## Experiment log (append only, include rollback)
 
@@ -46,15 +46,16 @@ Updated 2026-11-15. Maintain this file after every milestone and significant exp
 
 ## Milestone 1 checklist
 
-- [ ] Owner explicitly approves install/build and confirms not playing
-- [ ] Non-sensitive prerequisites confirmed with read-only script
-- [ ] Extracted XEX found outside repository, ISO/game dump retained locally
-- [ ] SDK checked out with `v0.10.0` and actual HEAD hash recorded
-- [ ] SDK configured, built and installed; logs retained outside Git
-- [ ] `rexglue init` produced app project with extracted XEX path
-- [ ] `rexglue codegen` run, warnings and logs recorded locally
-- [ ] Native game built and booted; screenshot/title screen observed
-- [ ] User reviews results before milestone 2
+- [x] Owner explicitly approves install/build and confirms not playing
+- [x] Non-sensitive prerequisites confirmed with read-only script
+- [x] Extracted XEX found outside repository, ISO/game dump retained locally
+- [x] SDK checked out with `v0.10.0` and actual HEAD hash recorded
+- [x] SDK configured, built and installed; logs retained outside Git
+- [x] `rexglue init` produced app project with extracted XEX path
+- [x] `rexglue codegen` run, warnings and logs recorded locally
+- [x] Native game built and booted; screenshot/title screen observed
+- [ ] Usable main menu and verified game session
+- [x] User reviews results before milestone 2
 
 ## External references inspected 2026-11-15
 
@@ -65,121 +66,130 @@ Updated 2026-11-15. Maintain this file after every milestone and significant exp
 - https://raw.githubusercontent.com/rexglue/rexglue-sdk/v0.10.0/resources/templates/init/cmake_presets.inja
 - https://raw.githubusercontent.com/rexglue/rexglue-sdk/v0.10.0/LICENSE
 
-## 2026-11-15 — Segunda sesión: investigación, sin ejecución de builds
+## 2026-11-15 — Second session: research, no builds executed
 
-- Consultados repositorios: The Bigs 2 Recompiled (el ejemplo más similar), Army of Two, Splatterhouse y Sonic Unleashed; 360tools para triage.
-- Corroborados desde el tag v0.10.0 los flags `init --project-name --xex-path --game-root --project-root`, `codegen [manifest]` y preset `win-amd64`. La wiki antigua ofrece ejemplos con opciones obsoletas.
-- Incorporados `docs/RESEARCH.md`, `docs/MILESTONES.md`, `scripts/inspect-game.ps1`; corregido el plan para definir `$rex` antes de codegen y usar el prefijo CMake explícito.
-- Sin instalación, extracción, compilación, codegen, pruebas de juego, código generado ni publicación. Milestone 1 PENDIENTE.
-- Espera permiso para operaciones arriesgadas, ISO/XEX reales y confirmación de que el dueño no está jugando.
+- Repositories consulted: The Bigs 2 Recompiled (the closest example), Army of Two, Splatterhouse and Sonic Unleashed; 360tools for triage.
+- Confirmed from tag v0.10.0 the flags `init --project-name --xex-path --game-root --project-root`, `codegen [manifest]` and preset `win-amd64`. The old wiki offers examples with obsolete options.
+- Added `docs/RESEARCH.md`, `docs/MILESTONES.md`, `scripts/inspect-game.ps1`; fixed the plan to define `$rex` before codegen and use the explicit CMake prefix.
+- No installation, extraction, compilation, codegen, game testing, generated code or publication. Milestone 1 PENDING.
+- Waiting for permission for risky operations, real ISO/XEX and confirmation that the owner is not playing.
 
-## 2026-11-15 — Inspección y preparación local
+## 2026-11-15 — Inspection and local preparation
 
-- El proyecto se ubica en la subcarpeta MLB2K13-Recomp. La carpeta superior contiene los archivos del juego y queda fuera del repositorio.
-- default.xex: 4 792 320 bytes, cabecera XEX2. La integridad completa y la compatibilidad siguen pendientes. No se encontró ISO en la carpeta.
-- Versiones comprobadas: Git 2.56.0, CMake 4.4.4, Clang x64 19.1.5 y Ninja 1.12.1. Clang y Ninja están en VS 2022 Build Tools. Windows SDK localizado: 10.0.26100.0.
-- No se ha instalado ni compilado el SDK. No se ha inicializado, recompilado ni arrancado el juego.
-- Los cambios del SDK se consolidarán en patches/rexglue-v0.10.0.patch cuando exista un cambio comprobado.
-- Windows bloqueó el acceso al ZIP oficial win-amd64 durante la verificación SHA-256. Su integridad quedó sin verificar.
-- Fuentes descargadas: v0.10.0, commit f5337cdc947ff6d4c4196737e2c807a48f2a1fc2, 23 submódulos verificados.
-- Primer build Release: falló en lzxd.c porque el enlace simbólico quedó como texto. Se guardó un único diff que usa el fuente y los encabezados originales de libmspack.
-- El SDK se compiló en Release, se instaló localmente y se comprobó su CLI.
-- CLI verificado: 0.10.0. SHA-256 del XEX local: F722C338A6BD14E0B6AB8C61502F4398E93E721A43E488E3269ED11795C87D0F.
-- rexglue init completado. Código de salida de codegen: 0. Diagnóstico local: codegen-phase1.log.
-- Configuración del port: win-amd64-release. Resultado de compilación: 0. Diagnóstico: build-phase1.log.
-- Código generado: 283 archivos. Avisos: dos vmaxuw sin implementar, una rama condicional sin resolver y una función que supera el tamaño objetivo del archivo generado.
-- El port enlazó correctamente en Release. Ejecutable: out/build/win-amd64-release/mlb2k13.exe.
-- La revisión automática rechazó abrir el port y solicitó un permiso específico para el arranque. No se ejecutó la prueba.
-- Prueba de arranque autorizada: PID 4128. Sigue activo, ventana: mlb2k13 [rexglue-v0.10.0-Release]. Diagnóstico: boot-phase1.log.
-- Segundo arranque con el complemento Xenos del SDK. PID 19924. Terminó con código 1. Diagnóstico: boot-phase1-xenos.log.
-- Tercer arranque con rexgpu-xenos.dll junto al ejecutable y --gpu_plugin xenos. PID 20136. Terminó con código -1073740791. Diagnóstico: boot-phase1-d3d12.log.
-- Se comprobó que 0x82949080 contiene código del XEX y faltaba de la tabla. Manifiesto corregido con rango hasta 0x82949178. Registro y compilación verificados. Nuevo arranque: Terminó con código -1073740791. Ver boot-function-registration.log.
-- La nueva prueba superó la llamada a 0x82949080, inicializó audio y se detuvo por una llamada sin registrar a 0x828E1A30. La pantalla de título sigue pendiente. Los avisos de MmAllocatePhysicalMemoryEx persisten.
-- Se registró 0x828E1A30 con fin exclusivo 0x828E1A68. 0x828E1A44 quedó como bloque interno y se resolvió la rama a 0x828E1A3C. Compilación Release verificada. Arranque: Terminó con código -1073740791. [2026-11-15 13:00:01.565] [critical] [core] [t7668] [FATAL] Call to invalid or unregistered function at guest address 0x82943900 Ver boot-828e1a30.log.
-- Auditoría del XEX: 54 destinos indirectos añadidos al manifiesto y comprobados en la tabla de 43775 entradas. Criterios: referencias en tablas con al menos tres destinos ya conocidos, inicio tras una transferencia de control y límites verificados mediante flujo PPC. SDK sin cambios adicionales. Arranque: Terminó con código -1073741795.  Ver boot-function-audit.log.
-- La prueba superó el fallo en 0x82943900. El proceso terminó con 0xC000001D (instrucción ilegal); el log no identifica la instrucción exacta y la pantalla de título sigue pendiente. La auditoría estática no demuestra cobertura total de los destinos calculados en ejecución.
-- El usuario oyó audio en la prueba anterior antes del cierre. El diagnóstico capturó UD2 en mlb2k13.exe+0x1A50EDF, función 0x822ED210, causado por un switch generado con un solo caso. La tabla del XEX en 0x822ED3CC tiene doce destinos. Añadida al manifiesto y verificados los doce casos tras compilar.
-- Nueva prueba tras corregir la tabla: Sigue activo, ventana: mlb2k13 [rexglue-v0.10.0-Release].  Ver boot-switch-822ed3c8.log.
-- Confirmación visual tras corregir la tabla: el juego renderizó Saving Roster, Saving Difficulty Sliders y Saving MLB Today. Se crearon archivos de guardado, incluido Player Progression.PPF, en out/phase1-user. Última captura: fondo negro; proceso 21052 seguía abierto y respondía. No se verificó la pantalla de título. Pila nativa parcial y bytes de la excepción original en debug-illegal-instruction.log.
-- Con los guardados existentes se reprodujo pantalla negra seguida de 0xC0000005 tras 27–29 s. El depurador capturó RVA nativo 0x1CF660D, que el mapa de enlace ubicó en sub_82893818. La instrucción PPC en 0x82893868 (stw r9,12(r8)) usa r8=0, leído de 8(r4). El origen del nulo y su relación con las asignaciones físicas rechazadas no se han confirmado. Ver boot-existing-saves.log, debug-null-write.log y boot-null-write-trace.log.
-- Prueba de perfil limpio: pantalla negra sin cierre inmediato; se crearon guardados. El muestreo observó un hilo activo en 0x828F86C0 y varios hilos en espera. La traza mostró asignaciones físicas alternativas exitosas tras los dos rechazos. Se corrigieron vmaxuw y los saltos condicionales de CTR a funciones conocidas en el único diff del SDK. Compilación y código generado comprobados.
-- Prueba con el SDK corregido y guardados existentes. Salida: -1073741819. Ver boot-after-ppc-fixes.log.
-- Control con copia del perfil sin User.USR ni su cabecera. Salida: -1073741819. Ver boot-profile-without-usr.log.
-- Tras las correcciones PPC, el perfil existente y una copia sin User.USR reproducen la misma escritura en 0x0000000C. Omitir ese archivo no impide el fallo. Las dos correcciones eliminan errores comprobados de traducción, pero no mejoraron el arranque. Fase 1 abierta; falta rastrear quién puso a cero el enlace del bloque que usa 0x82893868.
-- Punto de vigilancia y desensamblado: ByteStream::Write sobrescribía el enlace al cargar un ajuste del perfil. 0x63E83FFF almacenaba 1024 bytes y codifica una reserva de 1000. XamUserReadProfileSettings ahora calcula el mayor de ambos tamaños y devuelve la longitud requerida con búfer insuficiente. Runtime recompilado, diff único actualizado. Prueba con guardado existente: Activo tras 42 s. Ver boot-after-profile-buffer.log.
-- Tras corregir el tamaño del búfer, con guardados existentes se superaron 42 s sin la violación previa; la comprobación visual mostró negro. Control con perfil nuevo: Activo tras 45 s. Ver boot-profile-buffer-new.log.
-- Verificación visual del perfil nuevo: apareció Saving MLB Today y, después, la pantalla volvió a negro. La pantalla de título no se confirmó. La corrección del búfer superó el tiempo del cierre anterior en ambos controles.
-- Pantalla negra: el muestreo del hilo principal señaló NtWaitForSingleObjectEx. Con instrumentación temporal, el evento F800009C devolvió éxito repetidamente y D3D12 siguió recibiendo swaps (al menos 4200, 1280x720). Se observó la portada de MLB 2K13 con Loading Player Progression durante la carga y luego negro. La compilación normal también mostró negro, tanto con presentación en el hilo de la ventana como con una copia del perfil sin Player Progression. El menú interactivo sigue pendiente. Próxima medición: comprobar si el fotograma invitado contiene color antes de llegar a la ventana. Ver boot-black-probe.log y post-save-stacks.log.
-- Direct3D 12, lectura de los píxeles del presentador: muestra 2520 con 837239 de 921600 píxeles con color; muestra 2700 y posteriores totalmente negras, aunque continuaron los intercambios de fotogramas. Se vio la portada mientras cargaba MLB Today / Living Season. Tanto la ruta ROV como readback_resolve=full reprodujeron la transición a 0 píxeles con color. El negro ya existe en la imagen de salida de ReXGlue antes de mostrarse en la ventana. Queda por distinguir si el juego deja de emitir los dibujos de la interfaz o si se pierden durante el renderizado o la conversión del fotograma. Diagnóstico temporal revertido en fuentes. Logs boot-pixel-probe.log, boot-pixel-probe-rov.log y boot-pixel-probe-readback.log.
+- The project lives in the MLB2K13-Recomp subfolder. The parent folder holds the game files and stays outside the repository.
+- default.xex: 4,792,320 bytes, XEX2 header. Full integrity and compatibility still pending. No ISO found in the folder.
+- Versions checked: Git 2.56.0, CMake 4.4.4, Clang x64 19.1.5 and Ninja 1.12.1. Clang and Ninja are in VS 2022 Build Tools. Windows SDK located: 10.0.26100.0.
+- The SDK has not been installed or compiled. The game has not been initialized, recompiled or launched.
+- SDK changes will be consolidated in patches/rexglue-v0.10.0.patch once a verified change exists.
+- Windows blocked access to the official win-amd64 ZIP during SHA-256 verification. Its integrity remains unverified.
+- Sources downloaded: v0.10.0, commit f5337cdc947ff6d4c4196737e2c807a48f2a1fc2, 23 submodules verified.
+- First Release build: failed in lzxd.c because the symlink was left as text. A single diff was saved that uses the original libmspack source and headers.
+- The SDK was built in Release, installed locally and its CLI checked.
+- CLI verified: 0.10.0. Local XEX SHA-256: F722C338A6BD14E0B6AB8C61502F4398E93E721A43E488E3269ED11795C87D0F.
+- rexglue init completed. codegen exit code: 0. Local diagnostic: codegen-phase1.log.
+- Port configuration: win-amd64-release. Build result: 0. Diagnostic: build-phase1.log.
+- Generated code: 283 files. Warnings: two unimplemented vmaxuw, one unresolved conditional branch and one function exceeding the target generated file size.
+- The port linked correctly in Release. Executable: out/build/win-amd64-release/mlb2k13.exe.
+- The automated review refused to open the port and requested a specific permission for the launch. The test was not run.
+- Authorized boot test: PID 4128. Still alive, window: mlb2k13 [rexglue-v0.10.0-Release]. Diagnostic: boot-phase1.log.
+- Second boot with the SDK Xenos plugin. PID 19924. Exited with code 1. Diagnostic: boot-phase1-xenos.log.
+- Third boot with rexgpu-xenos.dll next to the executable and --gpu_plugin xenos. PID 20136. Exited with code -1073740791. Diagnostic: boot-phase1-d3d12.log.
+- Confirmed that 0x82949080 contains XEX code and was missing from the table. Manifest fixed with range up to 0x82949178. Registration and build verified. New boot: exited with code -1073740791. See boot-function-registration.log.
+- The new test passed the call at 0x82949080, initialized audio and stopped on an unregistered call at 0x828E1A30. The title screen is still pending. The MmAllocatePhysicalMemoryEx warnings persist.
+- 0x828E1A30 was registered with exclusive end 0x828E1A68. 0x828E1A44 remained as an internal block and the branch resolved to 0x828E1A3C. Release build verified. Boot: exited with code -1073740791. [2026-11-15 13:00:01.565] [critical] [core] [t7668] [FATAL] Call to invalid or unregistered function at guest address 0x82943900. See boot-828e1a30.log.
+- XEX audit: 54 indirect targets added to the manifest and checked against the 43775-entry table. Criteria: references in tables with at least three already-known targets, start after a control transfer, and boundaries verified through PPC flow. No further SDK changes. Boot: exited with code -1073741795. See boot-function-audit.log.
+- The test passed the failure at 0x82943900. The process exited with 0xC000001D (illegal instruction); the log does not identify the exact instruction and the title screen is still pending. The static audit does not prove full coverage of targets computed at runtime.
+- The user heard audio in the previous test before it closed. The diagnostic captured UD2 at mlb2k13.exe+0x1A50EDF, function 0x822ED210, caused by a switch generated with a single case. The XEX table at 0x822ED3CC has twelve targets. Added to the manifest and all twelve cases verified after building.
+- New test after fixing the table: still alive, window: mlb2k13 [rexglue-v0.10.0-Release]. See boot-switch-822ed3c8.log.
+- Visual confirmation after fixing the table: the game rendered Saving Roster, Saving Difficulty Sliders and Saving MLB Today. Save files were created, including Player Progression.PPF, in out/phase1-user. Last capture: black background; process 21052 was still open and responding. The title screen was not verified. Partial native stack and original exception bytes in debug-illegal-instruction.log.
+- With the existing saves, a black screen was reproduced followed by 0xC0000005 after 27–29 s. The debugger captured native RVA 0x1CF660D, which the link map placed in sub_82893818. The PPC instruction at 0x82893868 (stw r9,12(r8)) uses r8=0, read from 8(r4). The origin of the null and its relation to the rejected physical allocations have not been confirmed. See boot-existing-saves.log, debug-null-write.log and boot-null-write-trace.log.
+- Clean profile test: black screen without immediate exit; saves were created. Sampling observed an active thread at 0x828F86C0 and several waiting threads. The trace showed successful alternate physical allocations after the two rejections. vmaxuw and the CTR conditional branches to known functions were fixed in the single SDK diff. Build and generated code checked.
+- Test with the fixed SDK and existing saves. Exit: -1073741819. See boot-after-ppc-fixes.log.
+- Control with a copy of the profile without User.USR or its header. Exit: -1073741819. See boot-profile-without-usr.log.
+- After the PPC fixes, the existing profile and a copy without User.USR reproduce the same write at 0x0000000C. Omitting that file does not prevent the failure. Both fixes remove verified translation errors but did not improve boot. Phase 1 open; still to trace who zeroed the block link used by 0x82893868.
+- Watchpoint and disassembly: ByteStream::Write overwrote the link while loading a profile setting. 0x63E83FFF stored 1024 bytes and encodes a reservation of 1000. XamUserReadProfileSettings now computes the larger of both sizes and returns the required length when the buffer is insufficient. Runtime rebuilt, single diff updated. Test with existing save: alive after 42 s. See boot-after-profile-buffer.log.
+- After fixing the buffer size, with existing saves it passed 42 s without the previous violation; the visual check showed black. Control with a new profile: alive after 45 s. See boot-profile-buffer-new.log.
+- Visual check of the new profile: Saving MLB Today appeared and then the screen went black again. The title screen was not confirmed. The buffer fix passed the previous exit time in both controls.
+- Black screen: main thread sampling pointed at NtWaitForSingleObjectEx. With temporary instrumentation, event F800009C returned success repeatedly and D3D12 kept receiving swaps (at least 4200, 1280x720). The MLB 2K13 cover was observed with Loading Player Progression during loading and then black. The normal build also showed black, both with presentation on the window thread and with a copy of the profile without Player Progression. The interactive menu is still pending. Next measurement: check whether the guest frame contains color before reaching the window. See boot-black-probe.log and post-save-stacks.log.
+- Direct3D 12, presenter pixel readback: sample 2520 had 837239 of 921600 pixels with color; sample 2700 and later fully black, although frame swaps continued. The cover was seen while loading MLB Today / Living Season. Both the ROV path and readback_resolve=full reproduced the transition to 0 colored pixels. The black already exists in the ReXGlue output image before being shown in the window. Still to distinguish whether the game stops emitting UI draws or they are lost during rendering or frame conversion. Temporary diagnostic reverted in sources. Logs boot-pixel-probe.log, boot-pixel-probe-rov.log and boot-pixel-probe-readback.log.
 
-## 2026-11-29 — Órdenes de dibujo durante la pantalla negra
-- El port sigue emitiendo dibujos. En el primer muestreo, al pasar a negro el intervalo de 180 fotogramas pasó de aproximadamente 12000 a 159080 llamadas de dibujo y mantuvo 180 copias.
-- Segunda copia diagnóstica: todas las llamadas observadas alcanzaron el retorno de éxito final de IssueDraw (línea temporal 2741); no se observaron retornos de error ni descartes anticipados. Esto verifica la ruta de CPU del SDK; no demuestra que cada dibujo produzca píxeles.
-- Desactivar d3d12_bindless mediante un argumento de prueba mantuvo el proceso activo durante 55 segundos y la comprobación visual volvió a mostrar negro.
-- La instrumentación se revirtió en las fuentes. El parche único conserva las correcciones anteriores. El menú sigue pendiente. Logs boot-draw-probe.log, boot-draw-reasons.log y boot-no-bindless.log.
-- Siguiente diagnóstico concreto: comparar máscaras de escritura de color, shaders activos y la rampa de gamma entre la carga con imagen y la escena negra para localizar la etapa que elimina el color.
-- 2026-11-29: ColorProbe confirmó gamma estable (tabla roja media 503, máxima 1023; PWL media 33024, máxima 65472) y cero dibujos con máscara de color vacía en los intervalos medidos. Los dibujos con pixel shader y escritura de color continúan durante la transición.
-- La prueba ColorProbe terminó con escritura inválida en 0x4806A87C. Se reprodujo el mismo cierre con la compilación normal bajo depuración. RVA 0x2932EB1, función 0x822E8970. El desensamblado lo sitúa en stw r10,124(r11), después de leer el enlace 116(r29); el destino implica r11=0x4806A800. Falta capturar quién escribe ese enlace. No se ha demostrado que esta corrupción sea la causa de todos los casos de pantalla negra.
-- Evidencia nueva: boot-color-probe.log, debug-scene.log y boot-scene-debug.log. Instrumentación temporal restaurada en fuentes; el parche de correcciones se mantiene único. Fase 1 sigue abierta.
+## 2026-11-29 — Draw calls during the black screen
+- The port keeps emitting draws. In the first sample, on switching to black the 180-frame interval went from about 12000 to 159080 draw calls and kept 180 copies.
+- Second diagnostic copy: every observed call reached the final success return of IssueDraw (timeline line 2741); no error returns or early discards were observed. This verifies the SDK CPU path; it does not prove that every draw produces pixels.
+- Disabling d3d12_bindless through a test argument kept the process alive for 55 seconds and the visual check showed black again.
+- Instrumentation was reverted in the sources. The single patch keeps the previous fixes. The menu is still pending. Logs boot-draw-probe.log, boot-draw-reasons.log and boot-no-bindless.log.
+- Next concrete diagnostic: compare color write masks, active shaders and the gamma ramp between the loading image and the black scene to locate the stage that removes color.
+- 2026-11-29: ColorProbe confirmed a stable gamma (red table mean 503, max 1023; PWL mean 33024, max 65472) and zero draws with an empty color mask in the measured intervals. Draws with a pixel shader and color write continue during the transition.
+- The ColorProbe test ended with an invalid write at 0x4806A87C. The same exit was reproduced with the normal build under debugging. RVA 0x2932EB1, function 0x822E8970. The disassembly places it at stw r10,124(r11), after reading link 116(r29); the target implies r11=0x4806A800. Still to capture who writes that link. This corruption has not been shown to be the cause of all black-screen cases.
+- New evidence: boot-color-probe.log, debug-scene.log and boot-scene-debug.log. Temporary instrumentation restored in sources; the fixes patch stays single. Phase 1 remains open.
 
-## 2026-11-29 — Capturas reales de ventana, swap y superficies
-- Acceso verificado al equipo y a todas las rutas. No había procesos mlb2k13 ni rexgpu en ejecución.
-- Prueba de fecha interna (out\guest-date-probe, 2013-06-01): sin efecto. Mismo patrón que boot-pixel-probe-readback.log, contenido hasta el fotograma ~2160 y negro en 2340. Ver boot-guest-date-probe.log.
-- Capturas reales de la ventana con PrintWindow (work\capture-window.ps1): 22 s portada con "Press START to continue"; 45–65 s diálogos Loading Player Progression y Loading User Profile; 85 s y 150 s negro puro con el proceso vivo. No es una transición larga. Ver out\window-capture\.
-- Control sin --gpu_allow_invalid_fetch_constants con las mismas marcas: imagen a 65 s, más lejos que con el flag (negro a 45 s). El flag no es la causa; la diferencia fue de tiempo. Descartado.
-- Ejecución de 150 s: cero accesos inválidos. El negro no depende de los fallos A/B/C.
-- Sonda IssueSwap: el búfer frontal nunca cambia, 0x0282A000 a 1280x720 en 2641 intercambios. No hay cambio de swap. Ver boot-swap-probe.log.
-- Sonda IssueDraw: antes y después del negro, edram=4, pitch=1280, z_en=1, z_func=3 (less-equal), z_write=0, zb=0x000002D0, zfmt=0, cb=0x00000000, cfmt=0. No hay cambio de superficie de color ni de profundidad. Los dibujos posteriores son tiras de triángulo pequeñas (idx=4, 9, 15, 82), compatibles con quads de interfaz. Ver boot-surf-probe.log.
-- Fallo C confirmado en la instrucción: sub_8258EC58 pasa r4=r31+80 y r3=*(r31); sub_8258DD60 compara r4 con *(r3+1716)+80 y, si coinciden, lee *(r4+20) y *(r4+24). Traza: r4=0xBB1CE220, +20=0x65F99DAF, +24=0x01DE0999, y la violación ocurre en la primera llamada. El objeto en 0xBB1CE1D0 tiene basura en +100 y +104. Es intermitente: no apareció en la ejecución de 150 s.
-- MmAllocatePhysicalMemoryEx rechaza dos llamadas al arranque porque protect_bits no incluye X_PAGE_READONLY (0x2) ni X_PAGE_READWRITE (0x4) y devuelve 0. Código en _sdk\rexglue-sdk\src\kernel\xboxkrnl\xboxkrnl_memory.cpp:355. Falta registrar los bits reales que pasa el título.
-- Instrumentación temporal revertida en generated\default\mlb2k13_recomp.{47,132,133}.cpp y en _sdk\rexglue-sdk\src\graphics\d3d12\command_processor.cpp. Verificado con grep: cero restos.
-- Toolchain: el enlace fallaba por _mm_xor_ps indefinido. Causa: CMakeCache.txt conservaba CMAKE_CXX_FLAGS=-isystem .../MSVC/14.44/include, que anteponía el xmmintrin.h de MSVC al de clang. Con vcvars64 de VS2022 y CMAKE_CXX_FLAGS vacío el enlace completa 146/146. Además hizo falta excluir simde_mm_stream_pi en clang < 20 en simde/x86/sse.h.
-- El enlace fallido borra mlb2k13.exe. Copia intacta en out\guest-date-baseline\mlb2k13.exe, SHA-256 1395f7a3eb3115a08bd47eb393a7ad610a611868d0111af14b4e3a09b014b395.
-- Siguiente paso concreto: registrar los protect_bits reales de MmAllocatePhysicalMemoryEx y determinar si el título usa el 0 devuelto; y comprobar si los quads de interfaz posteriores al negro llegan con vértices fuera de pantalla o con textura negra.
+## 2026-11-29 — Real window, swap and surface captures
+- Verified access to the machine and all paths. No mlb2k13 or rexgpu processes were running.
+- Internal date test (out\guest-date-probe, 2013-06-01): no effect. Same pattern as boot-pixel-probe-readback.log, content up to frame ~2160 and black at 2340. See boot-guest-date-probe.log.
+- Real window captures with PrintWindow (work\capture-window.ps1): 22 s cover with "Press START to continue"; 45–65 s Loading Player Progression and Loading User Profile dialogs; 85 s and 150 s pure black with the process alive. It is not a long transition. See out\window-capture\.
+- Control without --gpu_allow_invalid_fetch_constants at the same marks: image at 65 s, further than with the flag (black at 45 s). The flag is not the cause; the difference was timing. Discarded.
+- 150 s run: zero invalid accesses. The black screen does not depend on failures A/B/C.
+- IssueSwap probe: the front buffer never changes, 0x0282A000 at 1280x720 across 2641 swaps. No swap change. See boot-swap-probe.log.
+- IssueDraw probe: before and after the black screen, edram=4, pitch=1280, z_en=1, z_func=3 (less-equal), z_write=0, zb=0x000002D0, zfmt=0, cb=0x00000000, cfmt=0. No color or depth surface change. Later draws are small triangle strips (idx=4, 9, 15, 82), consistent with UI quads. See boot-surf-probe.log.
+- Failure C confirmed at the instruction: sub_8258EC58 passes r4=r31+80 and r3=*(r31); sub_8258DD60 compares r4 with *(r3+1716)+80 and, if they match, reads *(r4+20) and *(r4+24). Trace: r4=0xBB1CE220, +20=0x65F99DAF, +24=0x01DE0999, and the violation occurs on the first call. The object at 0xBB1CE1D0 has garbage at +100 and +104. It is intermittent: it did not appear in the 150 s run.
+- MmAllocatePhysicalMemoryEx rejects two calls at boot because protect_bits does not include X_PAGE_READONLY (0x2) or X_PAGE_READWRITE (0x4) and returns 0. Code in _sdk\rexglue-sdk\src\kernel\xboxkrnl\xboxkrnl_memory.cpp:355. Still to record the real bits the title passes.
+- Temporary instrumentation reverted in generated\default\mlb2k13_recomp.{47,132,133}.cpp and in _sdk\rexglue-sdk\src\graphics\d3d12\command_processor.cpp. Verified with grep: zero leftovers.
+- Toolchain: the link failed with an undefined _mm_xor_ps. Cause: CMakeCache.txt retained CMAKE_CXX_FLAGS=-isystem .../MSVC/14.44/include, which put MSVC's xmmintrin.h ahead of clang's. With vcvars64 from VS2022 and an empty CMAKE_CXX_FLAGS the link completes 146/146. It was also necessary to exclude simde_mm_stream_pi on clang < 20 in simde/x86/sse.h.
+- A failed link deletes mlb2k13.exe. Intact copy at out\guest-date-baseline\mlb2k13.exe, SHA-256 1395f7a3eb3115a08bd47eb393a7ad610a611868d0111af14b4e3a09b014b395.
+- Next concrete step: record the real protect_bits of MmAllocatePhysicalMemoryEx and determine whether the title uses the returned 0; and check whether the UI quads after the black screen arrive with off-screen vertices or with a black texture.
 
-## 2026-11-29 — MmAllocatePhysicalMemoryEx: bits reales y solapamiento de asignaciones
+## 2026-11-29 — MmAllocatePhysicalMemoryEx: real bits and allocation overlap
 
-Hechos medidos (no hipótesis), con el port compilado contra el SDK instalado:
+Measured facts (not hypotheses), with the port built against the installed SDK:
 
-1. El título pide dos bloques write-combined de 4 MB con alineación de 64 MB:
+1. The title requests two 4 MB write-combined blocks aligned to 64 MB:
    `size=0x400000 protect=0x20000400 min=0xFFFFFFFF max=0x04000000 align=0x4000000`.
-   `0x20000000` = `X_MEM_LARGE_PAGES`, `0x400` = `X_PAGE_WRITECOMBINE`; no incluye
-   `X_PAGE_READWRITE`. Llamadores: `sub_8287A278` (recomp.103.cpp:29161), en
-   `lr=8287A2E8` y `lr=8287A314`, ambos vía `sub_82924C38` (recomp.14.cpp).
-   Sonda temporal `[PROTECT-PROBE]` en `sub_82924CC0`/`sub_82924C38`: 2 líneas, luego revertida.
+   `0x20000000` = `X_MEM_LARGE_PAGES`, `0x400` = `X_PAGE_WRITECOMBINE`; it does not include
+   `X_PAGE_READWRITE`. Callers: `sub_8287A278` (recomp.103.cpp:29161), at
+   `lr=8287A2E8` and `lr=8287A314`, both via `sub_82924C38` (recomp.14.cpp).
+   Temporary `[PROTECT-PROBE]` probe in `sub_82924CC0`/`sub_82924C38`: 2 lines, then reverted.
 
-2. Xenia aplica el mismo rechazo (`bad protection bits` → return 0), así que el 0 no es
-   exclusivo de ReXGlue. El issue rexglue#97 (ChromeHounds) muestra el mismo par de líneas
-   y fue cerrado como comportamiento específico del título.
+2. Xenia applies the same rejection (`bad protection bits` → return 0), so the 0 is not
+   exclusive to ReXGlue. Issue rexglue#97 (ChromeHounds) shows the same pair of lines
+   and was closed as title-specific behavior.
 
-3. Cambio conservado en el SDK (`src/kernel/xboxkrnl/xboxkrnl_memory.cpp`):
-   - si faltan READONLY/READWRITE pero hay WRITECOMBINE o NOCACHE, se añade READWRITE
-     (memoria write-combined sigue siendo legible/escribible);
-   - `min_addr_range == 0xFFFFFFFF` se trata como "sin límite inferior" en vez de
+3. Change kept in the SDK (`src/kernel/xboxkrnl/xboxkrnl_memory.cpp`):
+   - if READONLY/READWRITE are missing but WRITECOMBINE or NOCACHE is present, READWRITE is added
+     (write-combined memory is still readable/writable);
+   - `min_addr_range == 0xFFFFFFFF` is treated as "no lower bound" instead of
      `sat_sub` → 0.
-   Con esto la asignación ya no se rechaza en el chequeo, pero **sigue devolviendo 0**
-   porque el heap no encuentra rango contiguo. No cambia el comportamiento visible.
+   With this the allocation is no longer rejected at the check, but **it still returns 0**
+   because the heap finds no contiguous range. It does not change visible behavior.
 
-4. **Corrección de un hallazgo previo mío (era erróneo).** Con traza en
-   `PhysicalHeap::AllocRange` y en `BaseHeap::Release` se ve la secuencia real:
+4. **Correction of a previous finding of mine (it was wrong).** With tracing in
+   `PhysicalHeap::AllocRange` and in `BaseHeap::Release` the real sequence is visible:
    - alloc 1 `size=0x1eb80000` → `parent_address=0x1120000`, `free_after=295`
-   - `Release self=<heap padre> base_page=4384 pages=125824 free_after=126119`
+   - `Release self=<parent heap> base_page=4384 pages=125824 free_after=126119`
    - `Release self=<heap 0xa0000000> base_page=274 pages=7864 free_after=8140`
    - alloc 2 `size=0x1da80000` → `parent_address=0x2220000`, `free_after=4647`
-   El título **sí libera** el bloque de 492 MB antes de pedir el de 474 MB. No hay
-   solapamiento ni bug del asignador: mi conclusión anterior era incorrecta y queda anulada.
-   `MmFreePhysicalMemory` no aparece en la traza porque la liberación llega por otra ruta.
+   The title **does free** the 492 MB block before requesting the 474 MB one. There is no
+   overlap and no allocator bug: my previous conclusion was incorrect and is annulled.
+   `MmFreePhysicalMemory` does not appear in the trace because the release arrives through
+   another path.
 
-5. Consecuencia real: tras la alloc 2 quedan 4647 páginas de 4 KB (~18 MB) libres en el heap
-   de 512 MB, y el bloque de 4 MB con alineación de 64 MB no cabe. En hardware real ocurre lo
-   mismo (474 MB + resto > 512 MB), así que devolver 0 es el comportamiento esperado y el
-   título lo maneja. **Esta asignación no es la causa del negro.**
+5. Real consequence: after alloc 2 there are 4647 free 4 KB pages (~18 MB) in the 512 MB heap,
+   and the 4 MB block aligned to 64 MB does not fit. Real hardware behaves the same way
+   (474 MB + the rest > 512 MB), so returning 0 is the expected behavior and the title handles
+   it. **This allocation is not the cause of the black screen.**
 
-6. Estado: todas las sondas revertidas. `git checkout` de `xmemory.cpp` y
-   `xboxkrnl_memory.cpp`; 0 coincidencias de `HEAP-PROBE`/`PROTECT-PROBE`. El cambio de
-   `protect_bits` y el de `min_addr_range` también se revirtieron por no aportar mejora
-   medible. Permanece solo el parche de simde en el submódulo `thirdparty/simde`.
+6. Status: all probes reverted. `git checkout` of `xmemory.cpp` and
+   `xboxkrnl_memory.cpp`; 0 matches for `HEAP-PROBE`/`PROTECT-PROBE`. The `protect_bits` change
+   and the `min_addr_range` change were also reverted for producing no measurable improvement.
+   Only the simde patch remains, in the `thirdparty/simde` submodule.
 
-Siguiente línea de investigación (no la asignación): el negro con dibujos y swaps activos
-apunta al resolve de EDRAM hacia el búfer frontal. Instrumentar el resolve en
-`src/graphics/d3d12/command_processor.cpp` y contar resolves antes y después del negro.
+Next line of investigation (not the allocation): the black screen with draws and swaps active
+points at the EDRAM resolve to the front buffer. Instrument the resolve in
+`src/graphics/d3d12/command_processor.cpp` and count resolves before and after the black screen.
+
+## 2026-11-30 — Publication
+
+- Public repository `iamrami19/Ball13`, commit `555255d` (25 files, 1948 lines), then `a8d58b7`
+  for the milestone update. Local and `origin/main` identical.
+- Source audit `scripts/verify-source-only.ps1`: no forbidden paths, largest file 24 KB.
+- Description and topics configured; issues enabled, wiki disabled.
+- Repository content translated to English.

@@ -1,59 +1,59 @@
-# Estado del proyecto
+# Project status
 
-Última actualización: 2026-11-30.
+Last updated: 2026-11-30.
 
-## Hitos
+## Milestones
 
-| # | Hito | Estado | Qué falta |
+| # | Milestone | Status | What is missing |
 |---|---|---|---|
-| 1 | SDK instalado y el juego llega al título | **Parcial** | El título se ve, pero la interfaz queda en negro y no hay menú utilizable |
-| 2 | Correcciones de fallos | **En curso** | Pantalla negra, escrituras inválidas, exports en stub |
-| 3 | Grabación y reproducción de entrada | No iniciado | — |
-| 4 | 60 FPS estables sin tirones | No iniciado | Depende del hito 1 |
-| 5 | Calidad de vida | No iniciado | Depende del hito 1 |
-| 6 | Publicación | **Parcial** | Repositorio creado; releases de fuente pendientes |
+| 1 | SDK installed and the game reaches the title | **Partial** | The title shows, but the interface goes black and there is no usable menu |
+| 2 | Crash fixes | **In progress** | Black screen, invalid writes, stub exports |
+| 3 | Input record and replay | Not started | — |
+| 4 | Stable 60 fps without hitches | Not started | Depends on milestone 1 |
+| 5 | Quality of life | Not started | Depends on milestone 1 |
+| 6 | Publication | **Partial** | Repository created; source releases pending |
 
-## Hito 1 en detalle
+## Milestone 1 in detail
 
-Completado y verificado:
+Completed and verified:
 
-- [x] SDK v0.10.0 (commit `f5337cd`) compilado e instalado en `out/install/win-amd64`.
-- [x] `rexglue codegen` sobre `default.xex` — Title ID `545408AB`, Media ID `3BF30C64`,
-      versión `0.0.0.2`.
-- [x] Port compilado y enlazado (143/143 objetos).
-- [x] Arranque verificado con captura de ventana a los 22 s: pantalla de título y
-      «Press START to continue».
-- [x] Diálogos de carga verificados entre 42 s y 65 s.
+- [x] SDK v0.10.0 (commit `f5337cd`) built and installed in `out/install/win-amd64`.
+- [x] `rexglue codegen` over `default.xex` — Title ID `545408AB`, Media ID `3BF30C64`,
+      version `0.0.0.2`.
+- [x] Port compiled and linked (143/143 objects).
+- [x] Boot verified with a window capture at 22 s: title screen and
+      "Press START to continue".
+- [x] Loading dialogs verified between 42 s and 65 s.
 
-Pendiente:
+Pending:
 
-- [ ] Menú principal visible y navegable.
-- [ ] Sesión de juego verificada.
+- [ ] Main menu visible and navigable.
+- [ ] Game session verified.
 
-## Hito 2 en detalle
+## Milestone 2 in detail
 
-- [x] Fallo de enlace `_mm_xor_ps` resuelto (flags vacíos + parche de simde en clang < 20).
-- [x] `MmAllocatePhysicalMemoryEx` medido y descartado como causa del negro.
-- [x] Solapamiento de asignaciones descartado con medición de `Release`.
-- [ ] Pantalla negra tras las cargas.
-- [ ] Escritura inválida en `sub_822E8970`.
-- [ ] Puntero corrupto en `sub_8258DD60`.
-- [ ] Exports del kernel en stub.
+- [x] `_mm_xor_ps` link failure resolved (empty flags + simde patch on clang < 20).
+- [x] `MmAllocatePhysicalMemoryEx` measured and ruled out as the cause of the black screen.
+- [x] Allocation overlap ruled out by measuring `Release`.
+- [ ] Black screen after loading.
+- [ ] Invalid write in `sub_822E8970`.
+- [ ] Corrupt pointer in `sub_8258DD60`.
+- [ ] Kernel exports left as stubs.
 
-## Qué está verificado y qué no
+## What is verified and what is not
 
-Verificado con herramientas en este equipo: compilación, enlace, codegen, arranque hasta el
-título, diálogos de carga, negro a 85 s y 150 s, swaps y draws activos durante el negro,
-secuencia de asignación y liberación del heap físico.
+Verified with tools on this machine: compilation, linking, codegen, boot to the title, loading
+dialogs, black screen at 85 s and 150 s, swaps and draws active during the black screen, and the
+physical heap allocation and release sequence.
 
-No verificado: que el negro sea un problema de resolve de EDRAM (es la hipótesis principal, sin
-prueba), el impacto de los exports en stub, y cualquier comportamiento en GPU distinta de la
-RX 6600 de referencia.
+Not verified: that the black screen is an EDRAM resolve problem (it is the main hypothesis,
+without proof), the impact of the stub exports, and any behavior on a GPU other than the
+reference RX 6600.
 
-## Registro de decisiones
+## Decision log
 
-- El port enlaza contra el SDK **instalado**; todo cambio en `_sdk/rexglue-sdk/src` exige
-  reinstalar antes de recompilar.
-- Un único diff acumulado para el SDK: `patches/rexglue-v0.10.0.patch`.
-- Los experimentos sin mejora medida se revierten y se anotan en `docs/RESEARCH.md`.
-- No se declara un hito cerrado sin captura de ventana leída.
+- The port links against the **installed** SDK; any change under `_sdk/rexglue-sdk/src`
+  requires reinstalling before rebuilding.
+- A single cumulative diff for the SDK: `patches/rexglue-v0.10.0.patch`.
+- Experiments without a measured improvement are reverted and recorded in `docs/RESEARCH.md`.
+- No milestone is declared closed without a window capture that was actually read.

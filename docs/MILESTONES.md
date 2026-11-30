@@ -1,34 +1,34 @@
-# Fases y comprobaciones
-Prohibido compilar cuando el dueño esté jugando. No clonar/instalar/borrar/compilar/publicar sin permiso. Se solicita aprobación al terminar cada fase.
+# Milestones and checks
+Building while the owner is playing is forbidden. Do not clone/install/delete/build/publish without permission. Approval is requested at the end of each milestone.
 
-## 1. SDK + título
-- [x] Herramientas, versión, hash del tag y hardware identificados.
-- [x] Con autorización: construir e instalar ReXGlue v0.10.0 bajo `_sdk/` (ignorado).
-- [x] ISO propia extraída **fuera** de `C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp`; `default.xex` verificado como XEX2; guardar hash local sin distribuir fichero.
-- [x] Con autorización: `rexglue init` y `rexglue codegen`; guardar errores y tiempos, sin inventar pistas de funciones.
-- [x] Con autorización: compilar, arrancar y comprobar **visualmente** pantalla de título en PC (captura a 22 s).
-- [ ] Menú principal visible y navegable; sesión de juego verificada. Bloqueado por la pantalla negra (`docs/BUGS.md`, fallo 1).
-- [x] Entregar resumen corto de lo verificado y lo supuesto; pedir aprobación.
+## 1. SDK + title
+- [x] Tools, version, tag hash and hardware identified.
+- [x] With authorization: build and install ReXGlue v0.10.0 under `_sdk/` (ignored).
+- [x] Own ISO extracted **outside** `C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp`; `default.xex` verified as XEX2; local hash saved without distributing the file.
+- [x] With authorization: `rexglue init` and `rexglue codegen`; errors and timings saved, without inventing function hints.
+- [x] With authorization: build, launch and check the title screen **visually** on PC (capture at 22 s).
+- [ ] Main menu visible and navigable; game session verified. Blocked by the black screen (`docs/BUGS.md`, issue 1).
+- [x] Deliver a short summary of what was verified and what was assumed; request approval.
 
 ## 2. Crash fixes
-- [ ] Fallo reproducible, pila de llamada y baseline antes de tocar código.
-- [ ] Resolver límites de función, excepciones FP y funciones no registradas sólo según fallos concretos.
-- [ ] Conservar sólo mejoras medidas; único parche SDK `patches/rexglue-v0.10.0.patch` si necesario.
+- [ ] Reproducible failure, call stack and baseline before touching code.
+- [ ] Resolve function boundaries, FP exceptions and unregistered functions only according to concrete failures.
+- [ ] Keep only measured improvements; single SDK patch `patches/rexglue-v0.10.0.patch` if needed.
 
-## 3. Grabación/replay de control
-- [ ] Instrumentar la entrada disponible en ReXGlue, no crear subsistema paralelo.
-- [ ] Reproducir la misma secuencia de juego con logs y resultados consistentes.
+## 3. Input record/replay
+- [ ] Instrument the input available in ReXGlue, do not create a parallel subsystem.
+- [ ] Reproduce the same game sequence with consistent logs and results.
 
-## 4. 60 FPS sin tirones
-- [ ] Replay fijo, captura >=60 segundos; mediana, p95, p99, peor hitch, frames >16.67 y >33.3 ms.
-- [ ] Verificar velocidad de simulación (evitar 2× velocidad si lógica corre a 30 Hz).
-- [ ] Documentar resultados antes/después; revertir experimentos sin beneficio.
+## 4. 60 FPS without hitches
+- [ ] Fixed replay, capture >=60 seconds; median, p95, p99, worst hitch, frames >16.67 and >33.3 ms.
+- [ ] Verify simulation speed (avoid 2× speed if logic runs at 30 Hz).
+- [ ] Document before/after results; revert experiments without benefit.
 
-## 5. Calidad de vida
-- [ ] Menú en juego; selector ISO local; icono original; acceso directo; persistencia de configuración.
+## 5. Quality of life
+- [ ] In-game menu; local ISO selector; original icon; desktop shortcut; configuration persistence.
 
 ## 6. GitHub
-- [x] Confirmar cuenta y visibilidad; licencias y README 'trae tu propia copia'.
-- [x] Auditar historial y archivos: nunca ISO/XEX/PK4, activos ni código generado; releases con **fuente solamente**.
-- [x] Publicar: repositorio público `iamrami19/Ball13`, commit `555255d`, 25 archivos sincronizados.
-- [ ] Releases de fuente solamente.
+- [x] Confirm account and visibility; licenses and README 'bring your own copy'.
+- [x] Audit history and files: never ISO/XEX/PK4, assets or generated code; source-only releases.
+- [x] Publish: public repository `iamrami19/Ball13`, commit `555255d`, 25 files synchronized.
+- [ ] Source-only releases.

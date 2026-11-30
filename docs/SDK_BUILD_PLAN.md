@@ -9,7 +9,7 @@ Set-Location 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp'
 powershell -NoProfile -File .\scripts\check-prereqs.ps1
 ```
 
-Check Git, CMake >= 3.25, Ninja, Clang 20+ (recomendacion oficial actual), Visual Studio Desktop development with C++; confirm genuine Xbox 360 game extraction at a **real** path outside `C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp`. Verify current GPU and controller details. No need to give this chat access to the game files.
+Check Git, CMake >= 3.25, Ninja, Clang 20+ (current official recommendation), Visual Studio Desktop development with C++; confirm genuine Xbox 360 game extraction at a **real** path outside `C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp`. Verify current GPU and controller details. No need to give this chat access to the game files.
 
 ## 1. Only after explicit approval and while away from the game: SDK checkout and install
 
@@ -17,7 +17,7 @@ Check Git, CMake >= 3.25, Ninja, Clang 20+ (recomendacion oficial actual), Visua
 # Only with owner approval. Substitute if workspace differs.
 Set-Location 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp'
 New-Item -ItemType Directory -Force -Path '.\_sdk' | Out-Null
-# Las fuentes v0.10.0 ya se descargaron en .\_sdk\rexglue-sdk.
+# v0.10.0 sources were already downloaded into .\_sdk\rexglue-sdk.
 Set-Location '.\_sdk\rexglue-sdk'
 git rev-parse HEAD
 # Save the resolved hash in docs/MEMORY.md; expected prefix f5337cd.
@@ -29,26 +29,26 @@ If install fails, stop and capture the exact error; do not install extra depende
 
 ## 2. Only after owner confirms real extracted XEX outside repo: scaffold
 
-Antes de init se puede ejecutar la inspección local, de solo lectura:
+Before init, the local read-only inspection can be run:
 
 ```powershell
 Set-Location 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp'
 .\scripts\inspect-game.ps1 -GameRoot 'C:\Users\RAMII\Desktop\MLB 2K13'
 ```
 
-Para extraer con una copia local ya instalada de `xdvdfs` (solo con permiso, los datos van fuera del repo):
+To extract with a locally installed copy of `xdvdfs` (only with permission, data stays outside the repo):
 
 ```powershell
-xdvdfs unpack 'RUTA_REAL_A_TU_MLB2K13.iso' 'C:\Users\RAMII\Desktop\MLB 2K13'
+xdvdfs unpack 'REAL_PATH_TO_YOUR_MLB2K13.iso' 'C:\Users\RAMII\Desktop\MLB 2K13'
 ```
 
-Verifica la salida exacta de la herramienta, porque el tipo de ISO puede variar.
+Verify the tool's exact output, because the ISO type may vary.
 
 
 ```powershell
 Set-Location 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp'
 $rex = 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp\_sdk\rexglue-sdk\out\install\win-amd64\bin\rexglue.exe'
-# Rutas locales verificadas en la inspeccion de solo lectura.
+# Local paths verified in the read-only inspection.
 $xex = 'C:\Users\RAMII\Desktop\MLB 2K13\default.xex'
 $gameRoot = 'C:\Users\RAMII\Desktop\MLB 2K13'
 if (!(Test-Path -LiteralPath $xex -PathType Leaf)) { throw "Missing actual XEX: $xex" }
@@ -64,9 +64,9 @@ Version-specific CLI flags above were verified against v0.10.0 `src/rexglue/comm
 Set-Location 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp'
 $sdkPrefix = 'C:\Users\RAMII\Desktop\MLB 2K13\MLB2K13-Recomp\_sdk\rexglue-sdk\out\install\win-amd64'
 $rex = Join-Path $sdkPrefix 'bin\rexglue.exe'
-if (!(Test-Path -LiteralPath $rex -PathType Leaf)) { throw 'Falta el SDK instalado; detente.' }
+if (!(Test-Path -LiteralPath $rex -PathType Leaf)) { throw 'Installed SDK missing; stop.' }
 & $rex codegen '.\mlb2k13_manifest.toml'
-if ($LASTEXITCODE -ne 0) { throw 'Codegen fallo; guarda el error y detente.' }
+if ($LASTEXITCODE -ne 0) { throw 'Codegen failed; save the error and stop.' }
 cmake --preset win-amd64-release "-DCMAKE_PREFIX_PATH=$sdkPrefix"
 cmake --build --preset win-amd64-release
 ```
