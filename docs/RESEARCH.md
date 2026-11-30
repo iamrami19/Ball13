@@ -98,3 +98,36 @@ already showed a stable gamma ramp, so it does not explain a fully black frame.
 
 Open lead: the 2K7 port builds against SDK 0.10.1 while this port is pinned to 0.10.0. Whether
 0.10.1 changes resolve or presentation behaviour is unverified and would require re-pinning.
+
+## 2026-11-30 — What is failing: measured state after the GPU probes
+
+Build is healthy. The failure is in the guest's rendering output.
+
+Verified this session (each experiment one variable, capture at 22/45/85 s):
+
+| Experiment | Result | Verdict |
+|---|---|---|
+| Baseline restored (SDK 0.10.0, clean generated code) | 144/144 objects, 0 errors, title at 22 s, black at 45 s | Reference |
+| `--direct_host_resolve=false` | Black at 85 s, identical to baseline | Discarded |
+| `--use_fuzzy_alpha_epsilon=true` | Crash at ~53 s: read of guest `0x1F8C8078` | Discarded |
+| Depth func forced to `ALWAYS` in `pipeline_cache.cpp` | Black at 45 s, then crash at `0x1F8C8078` | Discarded |
+| SDK 0.12.0 (downloaded `win-amd64`) | Cannot link: `IMPORTED_IMPLIB not set` for `rex::filesystem`, `rex::apu`, `rex::hid`, `rex::ui`, `rex::gpu` | Blocked, package defect |
+
+Probe measurements (temporary, reverted, grep count 0):
+
+- `[DRAW-PROBE]` in `D3D12CommandProcessor::IssueDraw`: late draws are `prim=6`
+  (`kTriangleStrip`), `idx=4` and `idx=47`, `vp=(0,0,1280,720)`, `sc=(0,0,1280,720)`.
+  Geometry covers the whole screen; viewport and scissor are not the cause.
+- `[RESOLVE-PROBE]` in `D3D12RenderTargetCache::Resolve`: 8400+ resolves, alternating
+  `copy_dest_base=0x282a000` (`dest_info=0x1000300`, the front buffer) and
+  `copy_dest_base=0xfc11000`/`0xfd12000` (`dest_info=0x1000302`). Resolves keep running
+  through the black.
+- `[DEPTH-PROBE]`: first depth state is `func=7` (`kGreaterEqual`), `write=1`.
+
+Conclusion: draws cover the screen, resolves write to the front buffer, swaps continue, and
+the frame is still black. The remaining candidates are the source render target contents
+(cleared to black or never written) and the resolve's source sampling. The depth test is
+ruled out.
+
+Open defect: `0x1F8C8078` guest read appears in two independent experiments. It is a low,
+non-heap address, consistent with a corrupted pointer rather than a legitimate allocation.
