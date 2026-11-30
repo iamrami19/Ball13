@@ -1,0 +1,70 @@
+name: Reporte de fallo
+description: Un fallo reproducible del port Ball13
+title: "[Fallo] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar. Sin evidencia el fallo queda como «no confirmado».
+
+        **No adjuntes archivos del juego** (ISO, XEX, PK4, recursos extraídos) ni código
+        generado. Los reportes que los incluyan se cierran.
+  - type: checkboxes
+    id: confirmaciones
+    attributes:
+      label: Confirmaciones
+      options:
+        - label: Tengo una copia legítima del juego y no voy a adjuntarla.
+          required: true
+        - label: He leído docs/BUGS.md y este fallo no está ya descrito.
+          required: true
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Qué ocurre
+      description: Describe el comportamiento observado, no el esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo reproducirlo
+      placeholder: |
+        1. Compilar con ...
+        2. Ejecutar con --gpu_plugin xenos ...
+        3. A los N segundos ...
+    validations:
+      required: true
+  - type: input
+    id: sdk
+    attributes:
+      label: Versión del SDK
+      placeholder: v0.10.0 (f5337cd)
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU y controlador
+      placeholder: AMD RX 6600, Adrenalin 25.x
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidencia
+      description: |
+        Pega el fragmento relevante del registro de out/, la pila de llamada o la captura.
+        Si es una captura, descríbela; no subas imágenes con activos del juego.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: medicion
+    attributes:
+      label: Medición antes y después
+      description: Si propones una corrección, incluye el número antes y el número después.
+      render: text
+    validations:
+      required: false

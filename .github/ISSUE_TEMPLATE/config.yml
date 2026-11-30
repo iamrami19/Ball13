@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Estado del proyecto
+    url: https://github.com/iamrami19/Ball13/blob/main/docs/STATUS.md
+    about: Hitos, qué está verificado y qué falta.
+  - name: Fallos conocidos
+    url: https://github.com/iamrami19/Ball13/blob/main/docs/BUGS.md
+    about: Revisa aquí antes de abrir un reporte.
+  - name: Cómo colaborar
+    url: https://github.com/iamrami19/Ball13/blob/main/CONTRIBUTING.md
+    about: Reglas de trabajo, entorno y flujo de pull requests.

@@ -1,0 +1,157 @@
+diff --git a/include/rex/system/xam/user_profile.h b/include/rex/system/xam/user_profile.h
+index ec37017..99be1a2 100644
+--- a/include/rex/system/xam/user_profile.h
++++ b/include/rex/system/xam/user_profile.h
+@@ -117,6 +117,7 @@ class UserProfile {
+       (void)stream;
+       data->type = static_cast<uint8_t>(type);
+     }
++    virtual size_t PayloadSize() const { return 0; }
+     virtual std::vector<uint8_t> Serialize() const { return std::vector<uint8_t>(); }
+     virtual void Deserialize(std::vector<uint8_t>) {}
+     bool is_title_specific() const { return (setting_id & 0x3F00) == 0x3F00; }
+@@ -152,6 +153,9 @@ class UserProfile {
+     UnicodeSetting(uint32_t setting_id, const std::u16string& value)
+         : Setting(setting_id, Type::WSTRING, 8, true), value(value) {}
+     std::u16string value;
++    size_t PayloadSize() const override {
++      return value.empty() ? 0 : (value.size() + 1) * sizeof(char16_t);
++    }
+     void Append(X_USER_PROFILE_SETTING_DATA* data, SettingByteStream* stream) override {
+       Setting::Append(data, stream);
+       if (value.empty()) {
+@@ -183,6 +187,7 @@ class UserProfile {
+     BinarySetting(uint32_t setting_id, const std::vector<uint8_t>& value)
+         : Setting(setting_id, Type::BINARY, 8, true), value(value) {}
+     std::vector<uint8_t> value;
++    size_t PayloadSize() const override { return value.size(); }
+     void Append(X_USER_PROFILE_SETTING_DATA* data, SettingByteStream* stream) override {
+       Setting::Append(data, stream);
+       if (value.empty()) {
+diff --git a/src/codegen/builders.h b/src/codegen/builders.h
+index 24894f2..cf883bd 100644
+--- a/src/codegen/builders.h
++++ b/src/codegen/builders.h
+@@ -479,6 +479,7 @@ bool build_vsubuhm(BuilderContext& ctx);
+ bool build_vsubuwm(BuilderContext& ctx);
+ bool build_vmaxsh(BuilderContext& ctx);
+ bool build_vmaxsb(BuilderContext& ctx);
++bool build_vmaxuw(BuilderContext& ctx);
+ bool build_vmaxsw(BuilderContext& ctx);
+ bool build_vmaxuh(BuilderContext& ctx);
+ bool build_vminsh(BuilderContext& ctx);
+diff --git a/src/codegen/builders/helpers.h b/src/codegen/builders/helpers.h
+index dbc8d51..dd5f0fc 100644
+--- a/src/codegen/builders/helpers.h
++++ b/src/codegen/builders/helpers.h
+@@ -378,7 +378,7 @@ inline bool isMMIOUpperBits(uint32_t imm) {
+  * Emit a conditional branch with bounds checking.
+  *
+  * If the target is within the current function, emits a goto.
+- * If outside, emits a warning and a return statement.
++ * If the destination is a known function or import, tail-calls it when the condition holds.
+  *
+  * @param ctx The builder context
+  * @param target Target address of the branch
+@@ -387,7 +387,13 @@ inline bool isMMIOUpperBits(uint32_t imm) {
+  */
+ inline void emitBranchWithBoundsCheck(BuilderContext& ctx, uint32_t target,
+                                       std::string_view condition, std::string_view instr_name) {
+-  if (target < ctx.fn.base() || target >= ctx.fn.end()) {
++  const auto kind = ctx.graph().classifyTarget(target, ctx.base, false);
++  if (kind == TargetKind::Function || kind == TargetKind::Import) {
++    ctx.println("\tif ({}) {{", condition);
++    ctx.emit_function_call(target);
++    ctx.println("\t\treturn;");
++    ctx.println("\t}}");
++  } else if (target < ctx.fn.base() || target >= ctx.fn.end()) {
+     REXCODEGEN_WARN("{} at {:X} branches outside function to {:X}", instr_name, ctx.base, target);
+     ctx.println("\tif ({}) {{ /* branch to 0x{:X} outside function */ return; }}", condition,
+                 target);
+diff --git a/src/codegen/builders/vector.cpp b/src/codegen/builders/vector.cpp
+index cbdd7f7..a44846e 100644
+--- a/src/codegen/builders/vector.cpp
++++ b/src/codegen/builders/vector.cpp
+@@ -368,6 +368,11 @@ bool build_vsubuwm(BuilderContext& ctx) {
+   return true;
+ }
+ 
++bool build_vmaxuw(BuilderContext& ctx) {
++  ctx.emit_vec_int_binary("max_epu32", "u32");
++  return true;
++}
++
+ bool build_vmaxsw(BuilderContext& ctx) {
+   ctx.emit_vec_int_binary("max_epi32", "s32");
+   return true;
+diff --git a/src/codegen/instruction_dispatch.cpp b/src/codegen/instruction_dispatch.cpp
+index 40ae269..3e26c08 100644
+--- a/src/codegen/instruction_dispatch.cpp
++++ b/src/codegen/instruction_dispatch.cpp
+@@ -471,6 +471,7 @@ static const std::unordered_map<int, Builder>& GetDispatchTable() {
+       {PPC_INST_VSUBUHM, build_vsubuhm},
+       {PPC_INST_VSUBUWM, build_vsubuwm},
+       {PPC_INST_VSUBSHS, build_vsubshs},
++      {PPC_INST_VMAXUW, build_vmaxuw},
+       {PPC_INST_VMAXSW, build_vmaxsw},
+       {PPC_INST_VMAXSH, build_vmaxsh},
+       {PPC_INST_VMAXSB, build_vmaxsb},
+diff --git a/src/kernel/xam/xam_user.cpp b/src/kernel/xam/xam_user.cpp
+index 8778066..41429a8 100644
+--- a/src/kernel/xam/xam_user.cpp
++++ b/src/kernel/xam/xam_user.cpp
+@@ -180,16 +180,19 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, ui
+   }
+ 
+   uint32_t needed_header_size = 0;
+-  uint32_t needed_data_size = 0;
++  size_t needed_data_size = 0;
+   for (uint32_t i = 0; i < setting_count; ++i) {
+     needed_header_size += sizeof(X_USER_PROFILE_SETTING);
+     UserProfile::Setting::Key setting_key;
+     setting_key.value = static_cast<uint32_t>(setting_ids[i]);
+     switch (static_cast<UserProfile::Setting::Type>(setting_key.type)) {
+       case UserProfile::Setting::Type::WSTRING:
+-      case UserProfile::Setting::Type::BINARY:
+-        needed_data_size += setting_key.size;
++      case UserProfile::Setting::Type::BINARY: {
++        const auto* setting = REX_KERNEL_STATE()->user_profile()->GetSetting(setting_key.value);
++        const size_t payload_size = setting && setting->is_set ? setting->PayloadSize() : 0;
++        needed_data_size += std::max<size_t>(setting_key.size, payload_size);
+         break;
++      }
+       default:
+         break;
+     }
+@@ -200,11 +203,12 @@ uint32_t XamUserReadProfileSettingsEx(uint32_t title_id, uint32_t user_index, ui
+   }
+   needed_header_size += sizeof(X_USER_READ_PROFILE_SETTINGS);
+ 
+-  uint32_t needed_size = needed_header_size + needed_data_size;
++  const size_t needed_size = needed_header_size + needed_data_size;
++  if (needed_size > UINT32_MAX) {
++    return X_ERROR_INVALID_PARAMETER;
++  }
+   if (!buffer || buffer_size < needed_size) {
+-    if (!buffer_size) {
+-      *buffer_size_ptr = needed_size;
+-    }
++    *buffer_size_ptr = static_cast<uint32_t>(needed_size);
+     return X_ERROR_INSUFFICIENT_BUFFER;
+   }
+ 
+diff --git a/thirdparty/CMakeLists.txt b/thirdparty/CMakeLists.txt
+index f102b56..4c30cdc 100644
+--- a/thirdparty/CMakeLists.txt
++++ b/thirdparty/CMakeLists.txt
+@@ -125,8 +125,8 @@ target_include_directories(aes128 PUBLIC
+ target_compile_options(aes128 PRIVATE -w)
+ 
+ # libmspack - LZX decompression (only lzxd.c needed for XEX decompression)
+-# Uses cabextract version which has all needed headers in one place
+-set(MSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libmspack/cabextract/mspack")
++# Use the canonical sources so Windows checkouts do not require symlinks.
++set(MSPACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/libmspack/libmspack/mspack")
+ add_library(mspack STATIC
+     ${MSPACK_DIR}/lzxd.c
+ )
